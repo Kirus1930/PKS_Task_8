@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "497376846223",
+    "project_id": "fir-notes-app-eremin",
+    "storage_bucket": "fir-notes-app-eremin.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:497376846223:android:3c716487460dca445debfa",
+        "android_client_info": {
+          "package_name": "com.example.firebase_notes_app_eremin"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDXyWt8VYUMAaEM_RvQqUQ2ipyY9uSoWZw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
