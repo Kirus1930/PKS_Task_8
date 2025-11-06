@@ -24,3 +24,5 @@ dart pub global run flutterfire_cli:flutterfire configure --project=fir-notes-ap
 
 **5. Создание коллекции в FireStore**
 ![](collection_create.png)
+
+![](collection_create_2.png)
