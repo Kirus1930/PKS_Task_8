@@ -26,3 +26,8 @@ dart pub global run flutterfire_cli:flutterfire configure --project=fir-notes-ap
 ![](collection_create.png)
 
 ![](collection_create_2.png)
+
+**6. Настройка учебных правил**
+![](rules.png)
+
+**7.**
