@@ -6,15 +6,21 @@
 ```bash
 dart pub global activate flutterfire_cli
 ```
+
 **2. Установка инструментов для Firebase**
 ```bash
 npm install -g firebase-tools
 ```
+
 **3. Вход в Firebase**
 ```bash
 firebase login
 ```
+
 **4. Создание и привязка проекта**
 ```bash
 dart pub global run flutterfire_cli:flutterfire configure --project=fir-notes-app-eremin
 ```
+
+**5. Создание коллекции в FireStore**
+![](collection_create.png)
