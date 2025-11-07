@@ -15,6 +15,7 @@ class NotesApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Firebase Notes',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(useMaterial3: true),
       home: const NotesPage(),
     );
