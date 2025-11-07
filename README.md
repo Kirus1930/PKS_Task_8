@@ -23,11 +23,13 @@ dart pub global run flutterfire_cli:flutterfire configure --project=fir-notes-ap
 ```
 
 **5. Создание коллекции в FireStore**
+
 ![](collection_create.png)
 
 ![](collection_create_2.png)
 
 **6. Настройка учебных правил**
+
 ![](rules.png)
 
 **7. Аутентификация**
@@ -39,6 +41,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 await FirebaseAuth.instance.signInAnonymously();
 ```
 Замена правил Firestore:
+
 ![](change_rules.png)
 
 (Не получилось реализовать)
@@ -220,6 +223,7 @@ service cloud.firestore {
 **- В ходе выполнения задания возникли проблемы с настройкой аутентификации. Импорт пакета package:firebase_auth/firebase_auth.dart и реализаци анонимного входа приводили к тому, что проект не запускался**
 
 ### Скриншоты ключевых экранов и базы данных
+
 ![](screenshot1.png)
 
 ![](screenshot2.png)
