@@ -203,3 +203,13 @@ Future<void> _createNote() async {
 ![](screenshot6.png)
 
 ![](screenshot7.png)
+
+![](screenshot8.png)
+
+![](screenshot9.png)
+
+![](screenshot10.png)
+
+![](screenshot11.png)
+
+![](screenshot12.png)
