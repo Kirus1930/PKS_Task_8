@@ -41,10 +41,9 @@ await FirebaseAuth.instance.signInAnonymously();
 Замена правил Firestore:
 ![](change_rules.png)
 
-**8. Владение данными пользователя**
 (Не получилось реализовать)
 
-**9. Валидация и UX**
+**8. Валидация и UX**
 ```dart
 // lib/notes_page.dart
 // Добавление заметки
@@ -188,6 +187,37 @@ Future<void> _createNote() async {
     }
   }
 ```
+
+**Краткий отчет:**
+
+**- Создание и привязка Firebase-проекта была выполнена через CLI**
+
+**- Были использованы следующие пакеты: package:flutter/material.dart, package:firebase_core/firebase_core.dart, package:cloud_firestore/cloud_firestore.dart, package:firebase_core/firebase_core.dart, package:flutter/foundation.dart**
+
+**- Структура коллекции:**
+    **notes**
+        **noteId**
+            **1) title: string**
+            **2) content: string**
+            **3) createdAt: timestamp**
+            **4) updatedAt: timestamp**
+
+**- Были использованы следующие правила безопасности (не подходят для продакшена, потому что имеют низкий уровень безопасности)**
+
+```
+// Firestore Security Rules (учебный режим!):
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      // Разрешить чтение/запись всем в рамках практики
+      allow read, write: if true;
+    }
+  }
+}
+```
+
+**- В ходе выполнения задания возникли проблемы с настройкой аутентификации. Импорт пакета package:firebase_auth/firebase_auth.dart и реализаци анонимного входа приводили к тому, что проект не запускался**
 
 ### Скриншоты ключевых экранов и базы данных
 ![](screenshot1.png)
