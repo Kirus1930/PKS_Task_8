@@ -30,4 +30,18 @@ dart pub global run flutterfire_cli:flutterfire configure --project=fir-notes-ap
 **6. Настройка учебных правил**
 ![](rules.png)
 
-**7.**
+**7. Аутентификация**
+```dart
+// lib/main.dart
+import 'package:firebase_auth/firebase_auth.dart';
+
+// Добавить в void main()
+await FirebaseAuth.instance.signInAnonymously();
+```
+Замена правил Firestore:
+![](change_rules.png)
+
+**8. Аутентификация**
+```dart
+
+```
