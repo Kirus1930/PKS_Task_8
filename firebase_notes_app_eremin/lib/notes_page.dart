@@ -1,5 +1,4 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class NotesPage extends StatefulWidget {
@@ -9,45 +8,26 @@ class NotesPage extends StatefulWidget {
 }
 
 class _NotesPageState extends State<NotesPage> {
-  final User? _currentUser = FirebaseAuth.instance.currentUser;
   final _db = FirebaseFirestore.instance;
   final _titleCtrl = TextEditingController();
   final _contentCtrl = TextEditingController();
 
-  // Получаем ссылку на коллекцию заметок текущего пользователя
-  CollectionReference get _userNotesRef {
-    final uid = _currentUser!.uid;
-    return _db.collection('users').doc(uid).collection('notes');
-  }
-
   Future<void> _createNote() async {
     final title = _titleCtrl.text.trim();
     final content = _contentCtrl.text.trim();
+    if (title.isEmpty) return;
 
-    // Валидация
-    if (title.isEmpty) {
-      _showSnackBar('Заголовок не может быть пустым', isError: true);
-      return;
-    }
+    final now = Timestamp.now();
+    await _db.collection('notes').add({
+      'title': title,
+      'content': content,
+      'createdAt': now,
+      'updatedAt': now,
+    });
 
-    try {
-      final now = Timestamp.now();
-      await _userNotesRef.add({
-        'title': title,
-        'content': content,
-        'createdAt': now,
-        'updatedAt': now,
-        'userId': _currentUser!.uid,
-      });
-
-      _titleCtrl.clear();
-      _contentCtrl.clear();
-      if (mounted) Navigator.pop(context);
-
-      _showSnackBar('Заметка создана');
-    } catch (e) {
-      _showSnackBar('Ошибка при создании: $e', isError: true);
-    }
+    _titleCtrl.clear();
+    _contentCtrl.clear();
+    if (mounted) Navigator.pop(context);
   }
 
   Future<void> _updateNote(
@@ -55,77 +35,18 @@ class _NotesPageState extends State<NotesPage> {
     String title,
     String content,
   ) async {
-    // Валидация
-    if (title.isEmpty) {
-      _showSnackBar('Заголовок не может быть пустым', isError: true);
-      return;
-    }
-
-    try {
-      await ref.update({
-        'title': title,
-        'content': content,
-        'updatedAt': Timestamp.now(),
-      });
-
-      if (mounted) Navigator.pop(context);
-      _showSnackBar('Заметка обновлена');
-    } catch (e) {
-      _showSnackBar('Ошибка при обновлении: $e', isError: true);
-    }
+    await ref.update({
+      'title': title,
+      'content': content,
+      'updatedAt': Timestamp.now(),
+    });
   }
 
   Future<void> _deleteNote(DocumentReference ref) async {
-    try {
-      await ref.delete();
-      _showSnackBar('Заметка удалена');
-    } catch (e) {
-      _showSnackBar('Ошибка при удалении: $e', isError: true);
-    }
-  }
-
-  // Вспомогательный метод для уведомлений
-  void _showSnackBar(String message, {bool isError = false}) {
-    if (!mounted) return;
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: isError ? Colors.red : Colors.green,
-        duration: const Duration(seconds: 2),
-      ),
-    );
-  }
-
-  // Диалог подтверждения удаления
-  void _showDeleteConfirmation(DocumentReference ref, String title) {
-    showDialog(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Удалить заметку?'),
-        content: Text('Вы уверены, что хотите удалить заметку "$title"?'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Отмена'),
-          ),
-          FilledButton(
-            onPressed: () {
-              _deleteNote(ref);
-              Navigator.pop(context);
-            },
-            style: FilledButton.styleFrom(backgroundColor: Colors.red),
-            child: const Text('Удалить'),
-          ),
-        ],
-      ),
-    );
+    await ref.delete();
   }
 
   void _openCreateDialog() {
-    _titleCtrl.clear();
-    _contentCtrl.clear();
-
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
@@ -135,20 +56,11 @@ class _NotesPageState extends State<NotesPage> {
           children: [
             TextField(
               controller: _titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Заголовок*',
-                border: OutlineInputBorder(),
-              ),
-              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Заголовок'),
             ),
-            const SizedBox(height: 16),
             TextField(
               controller: _contentCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Текст',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Текст'),
             ),
           ],
         ),
@@ -171,26 +83,17 @@ class _NotesPageState extends State<NotesPage> {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
-        title: const Text('Редактировать заметку'),
+        title: const Text('Редактировать'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             TextField(
               controller: titleCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Заголовок*',
-                border: OutlineInputBorder(),
-              ),
-              autofocus: true,
+              decoration: const InputDecoration(labelText: 'Заголовок'),
             ),
-            const SizedBox(height: 16),
             TextField(
               controller: contentCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Текст',
-                border: OutlineInputBorder(),
-              ),
-              maxLines: 3,
+              decoration: const InputDecoration(labelText: 'Текст'),
             ),
           ],
         ),
@@ -206,6 +109,7 @@ class _NotesPageState extends State<NotesPage> {
                 titleCtrl.text.trim(),
                 contentCtrl.text.trim(),
               );
+              if (mounted) Navigator.pop(context);
             },
             child: const Text('Обновить'),
           ),
@@ -216,33 +120,13 @@ class _NotesPageState extends State<NotesPage> {
 
   @override
   Widget build(BuildContext context) {
-    // Если пользователь не аутентифицирован
-    if (_currentUser == null) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('Firebase Notes')),
-        body: const Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.error_outline, size: 48, color: Colors.orange),
-              SizedBox(height: 16),
-              Text('Пользователь не аутентифицирован'),
-            ],
-          ),
-        ),
-      );
-    }
-
-    // Поток заметок текущего пользователя
-    final notesStream = _userNotesRef
+    final notesStream = _db
+        .collection('notes')
         .orderBy('createdAt', descending: true)
         .snapshots();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Мои заметки'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-      ),
+      appBar: AppBar(title: const Text('Firebase Notes')),
       floatingActionButton: FloatingActionButton(
         onPressed: _openCreateDialog,
         child: const Icon(Icons.add),
@@ -250,44 +134,14 @@ class _NotesPageState extends State<NotesPage> {
       body: StreamBuilder<QuerySnapshot>(
         stream: notesStream,
         builder: (context, snapshot) {
-          if (snapshot.hasError) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.error_outline, size: 48, color: Colors.red),
-                  const SizedBox(height: 16),
-                  Text('Ошибка: ${snapshot.error}'),
-                ],
-              ),
-            );
-          }
-
-          if (snapshot.connectionState == ConnectionState.waiting) {
+          if (snapshot.hasError)
+            return const Center(child: Text('Ошибка загрузки'));
+          if (!snapshot.hasData)
             return const Center(child: CircularProgressIndicator());
-          }
 
           final docs = snapshot.data!.docs;
-          if (docs.isEmpty) {
-            return Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.note_add, size: 64, color: Colors.grey),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Пока нет заметок',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    'Нажмите + чтобы создать первую заметку',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
-            );
-          }
+          if (docs.isEmpty)
+            return const Center(child: Text('Пока нет заметок'));
 
           return ListView.separated(
             padding: const EdgeInsets.all(12),
@@ -298,54 +152,23 @@ class _NotesPageState extends State<NotesPage> {
               final data = doc.data() as Map<String, dynamic>? ?? {};
               final title = data['title'] ?? '(без названия)';
               final content = data['content'] ?? '';
-              final updatedAt = data['updatedAt'] as Timestamp?;
-
-              String dateString = '';
-              if (updatedAt != null) {
-                final date = updatedAt.toDate();
-                dateString =
-                    '${date.day.toString().padLeft(2, '0')}.'
-                    '${date.month.toString().padLeft(2, '0')}.'
-                    '${date.year} ${date.hour.toString().padLeft(2, '0')}:'
-                    '${date.minute.toString().padLeft(2, '0')}';
-              }
 
               return Card(
-                elevation: 2,
                 child: ListTile(
-                  leading: const Icon(Icons.note_outlined, color: Colors.blue),
                   title: Text(
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w500),
                   ),
-                  subtitle: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (content.isNotEmpty)
-                        Text(
-                          content,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      if (dateString.isNotEmpty) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          dateString,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
-                          ),
-                        ),
-                      ],
-                    ],
+                  subtitle: Text(
+                    content,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                   ),
                   onTap: () => _openEditDialog(doc),
                   trailing: IconButton(
-                    icon: const Icon(Icons.delete_outline, color: Colors.red),
-                    onPressed: () =>
-                        _showDeleteConfirmation(doc.reference, title),
+                    icon: const Icon(Icons.delete),
+                    onPressed: () => _deleteNote(doc.reference),
                   ),
                 ),
               );
@@ -354,12 +177,5 @@ class _NotesPageState extends State<NotesPage> {
         },
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    _titleCtrl.dispose();
-    _contentCtrl.dispose();
-    super.dispose();
   }
 }
