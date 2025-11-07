@@ -41,7 +41,5 @@ await FirebaseAuth.instance.signInAnonymously();
 Замена правил Firestore:
 ![](change_rules.png)
 
-**8. Аутентификация**
-```dart
-
-```
+**8. Владение данными пользователя**
+(Не получилось реализовать)
